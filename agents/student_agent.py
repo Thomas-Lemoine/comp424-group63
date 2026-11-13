@@ -32,6 +32,8 @@ class StudentAgent(Agent):
 
 
 ########## HELPERS ###########
+
+#alpha-beta pruning
 def MaxValue(s,alpha,beta):
     if cutoff(s):
         return Evaluations(s)
