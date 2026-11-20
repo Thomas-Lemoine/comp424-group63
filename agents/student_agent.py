@@ -43,10 +43,16 @@ class StudentAgent(Agent):
         # TODO: replace with your search. Keep (time.perf_counter() - start) < STEP_TIME_LIMIT - margin
         
         moves = get_valid_moves(board, reserves, player)
-        safe = [] 
+        safe = []
+        # initialize alpha and beta, extremes out of range (instead of infinity)
+        # hueristic is number of spaces away from win (0-4)
+        alpha = -1
+        beta = 10
 
-        for mv in moves:
-
+        # alpha beta pruning as main alg -- see helpers below
+        # determine when to stop based on time
+        # current hueristic: how many pieces away from a win
+        # things to consider: order of moves checked, number of moves checked (possibly MCTS)
 
         return random_move(board, reserves, player)
 
@@ -55,24 +61,31 @@ class StudentAgent(Agent):
 ########## HELPERS ###########
 
 #alpha-beta pruning
-def MaxValue(s,alpha,beta):
-    if cutoff(s):
-        return Evaluations(s)
-    for s_prime in Successors(s):
-        alpha = max(alpha, MinValue(s_prime, alpha, beta))
+#rough structure for now, place holder vars and helpers
+def MaxValue(board,alpha,beta):
+    if cutoff(s): # make this
+        return Evaluations(s) # what is this again? figure it out, then implement correct equivalent
+    for mv in moves:
+        alpha = max(alpha, MinValue(mv, alpha, beta))
         if alpha >= beta:
             return beta
     return alpha
 
-def MinValue(s, alpha, beta):
-    if cutoff(s):
-        return Evaluation(s)
-    for s_prime in Successors(s):
-        beta = min(beta, MaxValue(s_prime, alpha, beta))
+def MinValue(board, alpha, beta):
+    if cutoff(s): # make this
+        return Evaluation(s) # what is this again? figure it out, then implement correct equivalent
+    for mv in moves:
+        beta = min(beta, MaxValue(mv, alpha, beta))
         if alpha >= beta:
             return alpha
     return beta
 
+def cutoff(board, reserves, player):
+# make this
+    return true
+
+#simple possible hueristic
+#maybe use inverse, "how many moves away" vs "how many in a row"
 def numCol(board, player):
     """Returns the max number of top pieces a player has in a row.
     """
@@ -96,3 +109,13 @@ def numCol(board, player):
     mDiag = max(diag)
 
     return max(mDiag, max(mCols, mRows))
+
+#put the recursion here
+#how to search the branches of possible moves
+#implements alpha beta
+def umm(alpha, beta, player):
+    if player == 1:
+        MaxValue() #make this
+
+    if player == 2: 
+        MinValue() #make this
