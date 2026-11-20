@@ -31,23 +31,3 @@ class StudentAgent(Agent):
 
 
 
-########## HELPERS ###########
-
-#alpha-beta pruning
-def MaxValue(s,alpha,beta):
-    if cutoff(s):
-        return Evaluations(s)
-    for s_prime in Successors(s):
-        alpha = max(alpha, MinValue(s_prime, alpha, beta))
-        if alpha >= beta:
-            return beta
-    return alpha
-
-def MinValue(s, alpha, beta):
-    if cutoff(s):
-        return Evaluation(s)
-    for s_prime in Successors(s):
-        beta = min(beta, MaxValue(s_prime, alpha, beta))
-        if alpha >= beta:
-            return alpha
-    return beta
