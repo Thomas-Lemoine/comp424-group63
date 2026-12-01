@@ -79,9 +79,9 @@ def alpha_beta_decision(board, reserves, player, opponent):
         # we're on the player side, trying to maximize value
         winner=check_winner(board, opponent)
         if steps==0 or winner != 0: # when the search should end 
-            if winner == player: return +100
-            elif winner == opponent: return -100
-            return numCol(board, player) - numCol(board, opponent) # what's the heuristic value of this state?
+            if winner == player: return +1000
+            elif winner == opponent: return -1000
+            return heuristicA(board, player) # what's the heuristic value of this state?
         for move in get_valid_moves(board, reserves, player):
             board_after_move, reserve_after_move = after(board, reserves, player, move)
             alpha = max(alpha, MinValue(board_after_move, reserve_after_move, alpha, beta, steps-1))
@@ -93,9 +93,9 @@ def alpha_beta_decision(board, reserves, player, opponent):
         # we're on the opponent side, trying to minimize value
         winner=check_winner(board, player)
         if steps==0 or winner != 0: # when the search should end 
-            if winner == player: return +100
-            elif winner == opponent: return -100
-            return numCol(board, player) - numCol(board, opponent) # what's the heuristic value of this state?
+            if winner == player: return +1000
+            elif winner == opponent: return -1000
+            return heuristicA(board, player) # what's the heuristic value of this state?
         for move in get_valid_moves(board, reserves, opponent):
             board_after_move, reserve_after_move = after(board, reserves, opponent, move)
             beta = min(beta, MaxValue(board_after_move, reserve_after_move, alpha, beta, steps-1))
@@ -141,3 +141,39 @@ def numCol(board, player):
     mDiag = max(diag)
 
     return max(mDiag, max(mCols, mRows))
+
+def heuristicA(board, player):
+    opponent=3-player
+    return numCol(board, player) - numCol(board, opponent)
+
+# followup heuristic:
+def heuristicB(board, player):
+    # note: since a not filled line is at most 27 points, and 
+    # there are 10 lines, the no-win score is bounded by abs(270), 
+    # so a win at 1000 is always strictly larger than a heuristic 
+    # score for an intermediate board position.
+    opponent = 3-player
+    owners, sizes = top_view(board)
+    score = 0
+
+    lines = (
+        [owners[:,j] for j in range(4)] + 
+        [owners[i,:] for i in range(4)] + 
+        [np.array([owners[i,i] for i in range(4)])] +
+        [np.array([owners[3-i, i] for i in range(4)])]
+    )
+
+    for line in lines:
+        if OBSTACLE in line:
+            continue
+        line_player_count = sum(1 for sq in line if sq == player)
+        line_opponent_count = sum(1 for sq in line if sq == opponent)
+        if line_player_count == 0:
+            score -= line_opponent_count**3
+        elif line_opponent_count == 0:
+            score += line_player_count**3
+        else:
+            continue
+
+
+    return score
