@@ -107,7 +107,7 @@ def alpha_beta_decision(board, reserves, player, opponent):
     best_move = None
     alpha = -np.inf
     beta = +np.inf
-    steps=2
+    steps=3
     for move in get_valid_moves(board, reserves, player):
         board_after_move, reserves_after_move = after(board, reserves, player, move)
         value_of_move = MinValue(board_after_move, reserves_after_move, alpha, beta, steps-1)
