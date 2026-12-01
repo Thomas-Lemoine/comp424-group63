@@ -81,7 +81,7 @@ def alpha_beta_decision(board, reserves, player, opponent):
         if steps==0 or winner != 0: # when the search should end 
             if winner == player: return +1000
             elif winner == opponent: return -1000
-            return heuristicA(board, player) # what's the heuristic value of this state?
+            return heuristicB(board, player) # what's the heuristic value of this state?
         for move in get_valid_moves(board, reserves, player):
             board_after_move, reserve_after_move = after(board, reserves, player, move)
             alpha = max(alpha, MinValue(board_after_move, reserve_after_move, alpha, beta, steps-1))
@@ -95,7 +95,7 @@ def alpha_beta_decision(board, reserves, player, opponent):
         if steps==0 or winner != 0: # when the search should end 
             if winner == player: return +1000
             elif winner == opponent: return -1000
-            return heuristicA(board, player) # what's the heuristic value of this state?
+            return heuristicB(board, player) # what's the heuristic value of this state?
         for move in get_valid_moves(board, reserves, opponent):
             board_after_move, reserve_after_move = after(board, reserves, opponent, move)
             beta = min(beta, MaxValue(board_after_move, reserve_after_move, alpha, beta, steps-1))
