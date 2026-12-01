@@ -42,17 +42,19 @@ class StudentAgent(Agent):
         # move generator and evaluation function must too.
         # TODO: replace with your search. Keep (time.perf_counter() - start) < STEP_TIME_LIMIT - margin
         
+        steps = 2
+
         # L6 p.31
         moves = get_valid_moves(board, reserves, player)
         best_move = None
-        best_value = -np.inf
+        alpha = -np.inf
+        beta = +np.inf
         for move in moves:
             board_after_move, reserves_after_move = after(board, reserves, player, move)
-            value_of_move = MinValue(board_after_move, reserves_after_move, opponent)
-            if value_of_move > best_value:
-                best_value = value_of_move
+            value_of_move = MinValue(board_after_move, reserves_after_move, player_swap(player), alpha, beta, steps)
+            if value_of_move > alpha:
+                alpha = value_of_move
                 best_move = move
-
         return best_move
             
         # safe = []
@@ -71,45 +73,49 @@ class StudentAgent(Agent):
 
 ########## HELPERS ###########
 
+def player_swap(player):
+    return 3 - player
+
 #alpha-beta pruning
 #rough structure for now, place holder vars and helpers
-def MaxValue(board,alpha,beta, reserves, player):
-    if cutoff(s): # when the search should end 
+def MaxValue(board, reserves, player, alpha,beta, steps):
+    if cutoff(steps): # when the search should end 
         return Evaluations(s) # what's the heuristic value of this state?
     for move in get_valid_moves(board, reserves, player):
-        alpha = max(alpha, MinValue(move, alpha, beta, reserves, player))
+        board_after_move, reserve_after_move = after(board, reserves, player, move)
+        alpha = max(alpha, MinValue(board_after_move, reserve_after_move, player_swap(player), alpha, beta))
         if alpha >= beta:
             return beta
     return alpha
 
-def MinValue(board, alpha, beta, reserves, player):
+def MinValue(board, reserves, player, alpha, beta, steps):
     if cutoff(s): # when the search should end 
         return Evaluation(s) # what's the heuristic value of this state?
-    for mv in get_valid_moves(board, reserves, player):
-        beta = min(beta, MaxValue(mv, alpha, beta, reserves, player))
+    for move in get_valid_moves(board, reserves, player):
+        board_after_move, reserve_after_move = after(board, reserves, player, move)
+        beta = min(beta, MaxValue(board_after_move, reserve_after_move, player, alpha, beta))
         if alpha >= beta:
             return alpha
     return beta
 
-def cutoff(board, reserves, player):
-# make this
-    return true
+def cutoff(steps):
+    return steps==0
 
 #simple possible hueristic
 #maybe use inverse, "how many moves away" vs "how many in a row"
 def numCol(board, player):
     """Returns the max number of top pieces a player has in a row.
     """
-    view = top_view(board)
+    owners, sizes = top_view(board)
     cols = [0] * 4
     rows = [0] * 4
     diag = [0] * 2
 
-    for i in range(0,3):
-        for j in range(0,3):
-            if view(i, j) == player:
+    for i in range(4):
+        for j in range(4):
+            if owners[i, j] == player:
                 rows[i] = rows[i] + 1
-                cols[i] = cols[i] + 1
+                cols[j] = cols[i] + 1
             if (i == j):
                 diag[0] = diag[0] + 1
             if (i+j == 3):
