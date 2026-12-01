@@ -42,40 +42,51 @@ class StudentAgent(Agent):
         # move generator and evaluation function must too.
         # TODO: replace with your search. Keep (time.perf_counter() - start) < STEP_TIME_LIMIT - margin
         
+        # L6 p.31
         moves = get_valid_moves(board, reserves, player)
-        safe = []
-        # initialize alpha and beta, extremes out of range (instead of infinity)
-        # hueristic is number of spaces away from win (0-4)
-        alpha = -1
-        beta = 10
+        best_move = None
+        best_value = -np.inf
+        for move in moves:
+            board_after_move, reserves_after_move = after(board, reserves, player, move)
+            value_of_move = MinValue(board_after_move, reserves_after_move, opponent)
+            if value_of_move > best_value:
+                best_value = value_of_move
+                best_move = move
 
-        # alpha beta pruning as main alg -- see helpers below
-        # determine when to stop based on time
-        # current hueristic: how many pieces away from a win
-        # things to consider: order of moves checked, number of moves checked (possibly MCTS)
+        return best_move
+            
+        # safe = []
+        # # initialize alpha and beta, extremes out of range (instead of infinity) (why?)
+        # # hueristic is number of spaces away from win (0-4)
+        # alpha = -1
+        # beta = 10
 
-        return random_move(board, reserves, player)
+        # # alpha beta pruning as main alg -- see helpers below
+        # # determine when to stop based on time
+        # # current hueristic: how many pieces away from a win
+        # # things to consider: order of moves checked, number of moves checked (possibly MCTS)
 
+        # return random_move(board, reserves, player)
 
 
 ########## HELPERS ###########
 
 #alpha-beta pruning
 #rough structure for now, place holder vars and helpers
-def MaxValue(board,alpha,beta):
-    if cutoff(s): # make this
-        return Evaluations(s) # what is this again? figure it out, then implement correct equivalent
-    for mv in moves:
-        alpha = max(alpha, MinValue(mv, alpha, beta))
+def MaxValue(board,alpha,beta, reserves, player):
+    if cutoff(s): # when the search should end 
+        return Evaluations(s) # what's the heuristic value of this state?
+    for move in get_valid_moves(board, reserves, player):
+        alpha = max(alpha, MinValue(move, alpha, beta, reserves, player))
         if alpha >= beta:
             return beta
     return alpha
 
-def MinValue(board, alpha, beta):
-    if cutoff(s): # make this
-        return Evaluation(s) # what is this again? figure it out, then implement correct equivalent
-    for mv in moves:
-        beta = min(beta, MaxValue(mv, alpha, beta))
+def MinValue(board, alpha, beta, reserves, player):
+    if cutoff(s): # when the search should end 
+        return Evaluation(s) # what's the heuristic value of this state?
+    for mv in get_valid_moves(board, reserves, player):
+        beta = min(beta, MaxValue(mv, alpha, beta, reserves, player))
         if alpha >= beta:
             return alpha
     return beta
