@@ -37,28 +37,26 @@ class StudentAgent(Agent):
         Agent.step in agents/agent.py explains each argument and the time limit.
         """
         start = time.perf_counter()
+        return alpha_beta_decision(board, reserves, player, opponent)
         # ALLOW_MOVES and WIN_LENGTH (from constants) are the rule flags of this game.
         # helpers.get_valid_moves / check_winner already respect them; your own
         # move generator and evaluation function must too.
         # TODO: replace with your search. Keep (time.perf_counter() - start) < STEP_TIME_LIMIT - margin
         
-        steps = 1
+        # steps = 1
 
-        # L6 p.31
-        moves = get_valid_moves(board, reserves, player)
-        best_move = None
-        alpha = -np.inf
-        beta = +np.inf
-        for move in moves:
-            board_after_move, reserves_after_move = after(board, reserves, player, move)
-            winner_after_move = check_winner(board_after_move, player)
-            if winner_after_move == player: return move
-            if winner_after_move == player_swap(player): pass
-            value_of_move = MinValue(board_after_move, reserves_after_move, player, alpha, beta, steps)
-            if value_of_move > alpha:
-                alpha = value_of_move
-                best_move = move
-        return best_move
+        # # L6 p.31
+        # moves = get_valid_moves(board, reserves, player)
+        # best_move = None
+        # alpha = -np.inf
+        # beta = +np.inf
+        # for move in moves:
+        #     board_after_move, reserves_after_move = after(board, reserves, player, move)
+        #     value_of_move = MinValue(board_after_move, reserves_after_move, player, alpha, beta, steps)
+        #     if value_of_move > alpha:
+        #         alpha = value_of_move
+        #         best_move = move
+        # return best_move
             
         # safe = []
         # # initialize alpha and beta, extremes out of range (instead of infinity) (why?)
@@ -76,41 +74,47 @@ class StudentAgent(Agent):
 
 ########## HELPERS ###########
 
-def player_swap(player):
-    return 3 - player
+def alpha_beta_decision(board, reserves, player, opponent):
+    def MaxValue(board, reserves, alpha, beta, steps) -> float:
+        # we're on the player side, trying to maximize value
+        winner=check_winner(board, opponent)
+        if steps==0 or winner != 0: # when the search should end 
+            if winner == player: return +100
+            elif winner == opponent: return -100
+            return numCol(board, player) - numCol(board, opponent) # what's the heuristic value of this state?
+        for move in get_valid_moves(board, reserves, player):
+            board_after_move, reserve_after_move = after(board, reserves, player, move)
+            alpha = max(alpha, MinValue(board_after_move, reserve_after_move, alpha, beta, steps-1))
+            if alpha >= beta:
+                return beta
+        return alpha
+    
+    def MinValue(board, reserves, alpha, beta, steps) -> float:
+        # we're on the opponent side, trying to minimize value
+        winner=check_winner(board, player)
+        if steps==0 or winner != 0: # when the search should end 
+            if winner == player: return +100
+            elif winner == opponent: return -100
+            return numCol(board, player) - numCol(board, opponent) # what's the heuristic value of this state?
+        for move in get_valid_moves(board, reserves, opponent):
+            board_after_move, reserve_after_move = after(board, reserves, opponent, move)
+            beta = min(beta, MaxValue(board_after_move, reserve_after_move, alpha, beta, steps-1))
+            if alpha >= beta:
+                return alpha
+        return beta
 
-#alpha-beta pruning
-#rough structure for now, place holder vars and helpers
-def MaxValue(board, reserves, player, alpha,beta, steps):
-    # we're on the player side, trying to maximize value
-    if cutoff(steps): # when the search should end 
-        return numCol(board, player) - numCol(board, player_swap(player)) # what's the heuristic value of this state?
+    # L6 p.31
+    best_move = None
+    alpha = -np.inf
+    beta = +np.inf
+    steps=2
     for move in get_valid_moves(board, reserves, player):
-        board_after_move, reserve_after_move = after(board, reserves, player, move)
-        winner_after_move = check_winner(board_after_move, player)
-        if winner_after_move == player: return 100
-        if winner_after_move == player_swap(player): return -100
-        alpha = max(alpha, MinValue(board_after_move, reserve_after_move, player, alpha, beta, steps-1))
-        if alpha >= beta:
-            return beta
-    return alpha
-
-def MinValue(board, reserves, player, alpha, beta, steps):
-    # we're on the opponent side, trying to minimize value
-    if cutoff(steps): # when the search should end 
-        return numCol(board, player_swap(player)) - numCol(board, player) # what's the heuristic value of this state?
-    for move in get_valid_moves(board, reserves, player):
-        board_after_move, reserve_after_move = after(board, reserves, player_swap(player), move)
-        winner_after_move = check_winner(board_after_move, player_swap(player))
-        if winner_after_move == player: return -100
-        if winner_after_move == player_swap(player): return +100
-        beta = min(beta, MaxValue(board_after_move, reserve_after_move, player, alpha, beta, steps-1))
-        if alpha >= beta:
-            return alpha
-    return beta
-
-def cutoff(steps):
-    return steps==0
+        board_after_move, reserves_after_move = after(board, reserves, player, move)
+        value_of_move = MinValue(board_after_move, reserves_after_move, alpha, beta, steps-1)
+        if value_of_move > alpha:
+            alpha = value_of_move
+            best_move = move
+    return best_move
 
 #simple possible hueristic
 #maybe use inverse, "how many moves away" vs "how many in a row"
