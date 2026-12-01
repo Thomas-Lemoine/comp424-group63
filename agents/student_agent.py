@@ -42,7 +42,7 @@ class StudentAgent(Agent):
         # move generator and evaluation function must too.
         # TODO: replace with your search. Keep (time.perf_counter() - start) < STEP_TIME_LIMIT - margin
         
-        steps = 2
+        steps = 1
 
         # L6 p.31
         moves = get_valid_moves(board, reserves, player)
@@ -51,7 +51,10 @@ class StudentAgent(Agent):
         beta = +np.inf
         for move in moves:
             board_after_move, reserves_after_move = after(board, reserves, player, move)
-            value_of_move = MinValue(board_after_move, reserves_after_move, player_swap(player), alpha, beta, steps)
+            winner_after_move = check_winner(board_after_move, player)
+            if winner_after_move == player: return move
+            if winner_after_move == player_swap(player): pass
+            value_of_move = MinValue(board_after_move, reserves_after_move, player, alpha, beta, steps)
             if value_of_move > alpha:
                 alpha = value_of_move
                 best_move = move
@@ -79,21 +82,29 @@ def player_swap(player):
 #alpha-beta pruning
 #rough structure for now, place holder vars and helpers
 def MaxValue(board, reserves, player, alpha,beta, steps):
+    # we're on the player side, trying to maximize value
     if cutoff(steps): # when the search should end 
-        return Evaluations(s) # what's the heuristic value of this state?
+        return numCol(board, player) - numCol(board, player_swap(player)) # what's the heuristic value of this state?
     for move in get_valid_moves(board, reserves, player):
         board_after_move, reserve_after_move = after(board, reserves, player, move)
-        alpha = max(alpha, MinValue(board_after_move, reserve_after_move, player_swap(player), alpha, beta))
+        winner_after_move = check_winner(board_after_move, player)
+        if winner_after_move == player: return 100
+        if winner_after_move == player_swap(player): return -100
+        alpha = max(alpha, MinValue(board_after_move, reserve_after_move, player, alpha, beta, steps-1))
         if alpha >= beta:
             return beta
     return alpha
 
 def MinValue(board, reserves, player, alpha, beta, steps):
-    if cutoff(s): # when the search should end 
-        return Evaluation(s) # what's the heuristic value of this state?
+    # we're on the opponent side, trying to minimize value
+    if cutoff(steps): # when the search should end 
+        return numCol(board, player_swap(player)) - numCol(board, player) # what's the heuristic value of this state?
     for move in get_valid_moves(board, reserves, player):
-        board_after_move, reserve_after_move = after(board, reserves, player, move)
-        beta = min(beta, MaxValue(board_after_move, reserve_after_move, player, alpha, beta))
+        board_after_move, reserve_after_move = after(board, reserves, player_swap(player), move)
+        winner_after_move = check_winner(board_after_move, player_swap(player))
+        if winner_after_move == player: return -100
+        if winner_after_move == player_swap(player): return +100
+        beta = min(beta, MaxValue(board_after_move, reserve_after_move, player, alpha, beta, steps-1))
         if alpha >= beta:
             return alpha
     return beta
@@ -115,24 +126,14 @@ def numCol(board, player):
         for j in range(4):
             if owners[i, j] == player:
                 rows[i] = rows[i] + 1
-                cols[j] = cols[i] + 1
-            if (i == j):
-                diag[0] = diag[0] + 1
-            if (i+j == 3):
-                diag[1] = diag[1] + 1
+                cols[j] = cols[j] + 1
+                if (i == j):
+                    diag[0] = diag[0] + 1
+                if (i+j == 3):
+                    diag[1] = diag[1] + 1
 
     mCols = max(cols)
     mRows = max(rows)
     mDiag = max(diag)
 
     return max(mDiag, max(mCols, mRows))
-
-#put the recursion here
-#how to search the branches of possible moves
-#implements alpha beta
-def umm(alpha, beta, player):
-    if player == 1:
-        MaxValue() #make this
-
-    if player == 2: 
-        MinValue() #make this
