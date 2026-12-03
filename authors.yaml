@@ -1,11 +1,11 @@
-- name: "Thomas Lemoine"
-  mcgill_id: "261056061"
-  email: "thomas.lemoine@mail.mcgill.ca"
+- name: Thomas Lemoine
+  mcgill_id: 261056061
+  email: thomas.lemoine@mail.mcgill.ca
 
-- name: "Madeleine Ing"
-  mcgill_id: "261147739"
-  email: "madeleine.ing@mail.mcgill.ca"
+- name: Madeleine Ing
+  mcgill_id: 261147739
+  email: madeleine.ing@mail.mcgill.ca
 
-- name: "Barry Lu"
-  mcgill_id: "261091921"
-  email: "weite.lu@mail.mcgill.ca"
+- name: Barry Lu
+  mcgill_id: 261091921
+  email: weite.lu@mail.mcgill.ca
