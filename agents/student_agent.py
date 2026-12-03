@@ -146,34 +146,28 @@ def heuristicA(board, player):
     opponent=3-player
     return numCol(board, player) - numCol(board, opponent)
 
-# followup heuristic:
+_EVAL_LINES = ((0,1,2,3),(4,5,6,7),(8,9,10,11),(12,13,14,15),
+               (0,4,8,12),(1,5,9,13),(2,6,10,14),(3,7,11,15),
+               (0,5,10,15),(3,6,9,12))
+
 def heuristicB(board, player):
-    # note: since a not filled line is at most 27 points, and 
-    # there are 10 lines, the no-win score is bounded by abs(270), 
-    # so a win at 1000 is always strictly larger than a heuristic 
-    # score for an intermediate board position.
-    opponent = 3-player
-    owners, sizes = top_view(board)
+    cells = board.reshape(16, 3).tolist()
+    owners = [cell[2] or cell[1] or cell[0] for cell in cells]
+    opponent = 3 - player
     score = 0
-
-    lines = (
-        [owners[:,j] for j in range(4)] + 
-        [owners[i,:] for i in range(4)] + 
-        [np.array([owners[i,i] for i in range(4)])] +
-        [np.array([owners[3-i, i] for i in range(4)])]
-    )
-
-    for line in lines:
-        if OBSTACLE in line:
-            continue
-        line_player_count = sum(1 for sq in line if sq == player)
-        line_opponent_count = sum(1 for sq in line if sq == opponent)
-        if line_player_count == 0:
-            score -= line_opponent_count**3
-        elif line_opponent_count == 0:
-            score += line_player_count**3
+    for line in _EVAL_LINES:
+        mine = theirs = 0
+        for index in line:
+            owner = owners[index]
+            if owner == OBSTACLE:
+                break
+            if owner == player:
+                mine += 1
+            elif owner == opponent:
+                theirs += 1
         else:
-            continue
-
-
+            if theirs == 0:
+                score += mine ** 3
+            elif mine == 0:
+                score -= theirs ** 3
     return score
